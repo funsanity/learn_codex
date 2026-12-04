@@ -104,4 +104,4 @@ agent 写代码能越改越好，是因为有测试和报错告诉它对不对�
   <sub>图：从模型到应用的四层 Loop</sub>
 </p>
 
-<p align="right"><sub>本文由 AI 整理文字。<br>2026-11-27</sub></p>
+<p align="right"><sub>本文AI参与整理文字。<br>2026-11-27</sub></p>
