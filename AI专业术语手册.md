@@ -2,7 +2,7 @@
 
 **模型 · Agent · MCP · Skill · RAG · Harness · Loop · Coding · Eval · Governance · AGI**
 
-*2026 版｜AI 技术交流 · Agent 工程 · AI 编程 · 项目评审*
+*2027 版｜AI 技术交流 · Agent 工程 · AI 编程 · 项目评审*
 
 **概念框架：** Model（模型能力） → Context（信息范围） → Tool/MCP（执行能力） → Skill（方法与知识） → Harness（运行保障） → Loop（持续迭代） → Eval/Governance（验证与治理）。
 
@@ -20,10 +20,10 @@
 | RAG vs Fine-tuning | RAG 运行时取知识；Fine-tuning 改模型权重/行为。 |
 | RAG vs Memory | RAG 解决知识召回；Memory 解决跨步骤/跨会话状态和经验。 |
 | Workflow vs Agent | Workflow 偏固定流程；Agent 偏动态决策。 |
-| Harness vs Loop | Harness 让一次 Agent 运行可靠；Loop 让多次 Agent 运行自动闭环。 |
+| Harness vs Loop | Harness 提供上下文、工具、权限和验证环境；Loop 定义行动、观察、验证与再次行动的循环。 |
 | Reviewer vs Verifier | Reviewer 可做主观/综合审查；Verifier 更强调客观可执行验证。 |
 | Eval vs Test | Test 往往是确定性工程检查；Eval 更广，包含模型评分、质量、安全、成本。 |
-| KV Cache vs Prompt Cache | KV Cache 是模型内部 attention 缓存；Prompt Cache 是重复输入前缀的复用。 |
+| KV Cache vs Prompt Cache | KV Cache 保存注意力键和值；Prefix Cache 可跨请求复用相同前缀的 KV 状态。 |
 | Vibe Coding vs Engineering | Vibe Coding 偏自然语言驱动快速产出；工程化要求规范、测试、审查、可维护和治理。 |
 | Autonomy vs Governance | 自治越强，越需要权限边界、预算、审计、停止条件和人工升级。 |
 
@@ -106,10 +106,12 @@
 | Episodic Memory | 情景记忆 | 保存过去任务/事件经历，用于以后类比或复用。 |  |  |
 | Semantic Memory | 语义记忆 | 保存较稳定事实、概念和知识。 |  |  |
 | Working Memory | 工作记忆 | 当前推理和执行所需的临时任务状态。 |  |  |
-| KV Cache — Key-Value Cache | 键值缓存 | Transformer 推理时缓存已计算 attention 的 Key/Value，减少重复计算。 | KV Cache 是推理加速缓存，不等于产品层长期记忆，也不等于 Prompt Cache。 | ★ |
-| Prompt Cache / Prefix Cache | 提示前缀缓存 | 对重复输入前缀的计算结果复用，以降低延迟/成本。 |  |  |
+| KV Cache — Key-Value Cache | 键值缓存 | Transformer 推理时缓存已计算 attention 的 Key/Value，减少重复计算。 | 相同前缀的 KV 状态可以由 Prefix Cache 跨请求复用。 | ★ |
+| Prompt Cache / Prefix Cache | 提示前缀缓存 | 复用重复输入前缀的计算结果，常见做法是缓存其 KV 状态，以降低延迟和成本。 |  |  |
 | Cache Hit | 缓存命中 | 请求中可复用既有缓存的部分被成功命中。 |  |  |
 | Cache Miss | 缓存未命中 | 无法复用缓存，需要重新计算。 |  |  |
+| Context Compaction | 会话上下文压缩 | 用摘要、结构化状态或精简历史延续长会话。 | 应保留目标、约束、决定和待办。 |  |
+| Context Isolation | 上下文隔离 | 为不同会话或 Agent 保留独立上下文，并显式共享协作所需信息。 | 文件和凭据权限由执行环境控制。 |  |
 
 ## 3. Agent、规划、执行、审核、决策与自治
 
@@ -117,7 +119,7 @@
 | --- | --- | --- | --- | --- |
 | Agent / AI Agent | 智能体/代理 | 以模型为核心，能观察环境、规划、调用工具、执行动作并根据结果迭代的系统。 | 常见组成包括 Model、Context、Tools、State、Loop 和 Guardrails。 | ★ |
 | Agentic AI | 智能体式 AI | 强调自主执行、工具使用、多步迭代和目标驱动的 AI 系统范式。 |  |  |
-| Agentic Workflow | 智能体工作流 | 含一个或多个 Agent 的任务流，可能部分固定、部分由模型动态决策。 |  |  |
+| Agentic Workflow | 智能体工作流 | 含一个或多个 Agent 的任务流，可能部分固定、部分由模型动态决策。 | Dynamic Workflow 指在运行时决定分支、执行者或子任务数量，动态决策也可由规则完成。 |  |
 | Workflow | 工作流 | 按预定义步骤流转的过程；可以完全没有 Agent。 | Agent 强调动态决策；Workflow 强调流程编排。 | ★ |
 | Planner | 规划器/规划 Agent | 把目标拆成步骤、依赖、里程碑和完成条件。 |  |  |
 | Executor | 执行器/执行 Agent | 根据计划执行代码、工具调用、文件修改、检索等动作。 |  |  |
@@ -129,7 +131,7 @@
 | Orchestrator | 编排器 | 调度多个 Agent、工具、队列、状态与依赖的系统组件。 |  |  |
 | Subagent | 子代理/子智能体 | 由主 Agent 派生或调用、处理特定子任务的 Agent。 |  |  |
 | Multi-Agent System | 多智能体系统 | 多个 Agent 分工、协作、竞争或互相验证的系统。 |  |  |
-| Agent Team | Agent 团队 | 按角色划分的多 Agent 协作方式，如 Planner/Coder/Reviewer/Tester。 |  |  |
+| Agent Team | Agent 团队 | 围绕共同目标协调工作的多个 Agent，分工可以预设或动态产生。 | Claude Code 的 Agent Teams 支持独立会话、共享任务列表与队员通信。 |  |
 | Delegation | 任务委派 | 主 Agent 将子任务交给子 Agent 或工具执行。 |  |  |
 | Handoff | 交接 | 一个 Agent 将任务、上下文、状态移交给另一个 Agent。 |  |  |
 | Routing | 路由 | 根据任务类型选择合适模型、Agent、工具或技能。 |  |  |
@@ -153,6 +155,18 @@
 | State | 状态 | Agent 当前任务进度、变量、计划、历史动作与外部环境的结构化表示。 |  |  |
 | State Machine | 状态机 | 以状态与转移规则显式管理 Agent 工作流。 |  |  |
 | Idempotency | 幂等性 | 相同动作重复执行不会造成额外副作用，Agent 自动化中非常重要。 |  |  |
+| Hierarchical Orchestration | 层级编排 | 上层 Agent 分解任务、委派下层 Agent 并汇总结果，可形成多级结构。 | Hierarchical Agent 指采用这种结构的 Agent 或系统。 | ★ |
+| Centralized Orchestration | 集中式编排 | 由中央编排器协调任务分派、执行顺序和完成条件。 | 执行者可以分布在多台机器上。 |  |
+| Decentralized Orchestration | 去中心化编排 | 协调决策由多个 Agent 分担，Agent 可以自行领任务、协商或交接。 | 分布式描述执行位置，去中心化描述决策权如何分布。 |  |
+| Swarm | 群体式协作 | 多个 Agent 依据局部规则或直接交接开展协作的一类模式。 | 定义随项目而异。OpenAI Swarm 以 Agent 与 Handoff 为主要抽象。 |  |
+| Hybrid Orchestration / Hybrid Multi-Agent | 混合编排 / 混合多智能体 | 组合固定流程、层级委派、直接交接等模式。 | 例如 Supervisor 负责分解和验收，执行期间允许专家直接交接。 |  |
+| Shared Task List | 共享任务列表 | 多个 Agent 共同登记、认领和更新任务。 | 并行认领通常需要并发控制。 |  |
+| Blackboard Pattern | 黑板模式 | 组件通过共享工作区交换事实、假设和中间结果。 |  |  |
+| Graph-based Orchestration / State Graph | 图编排 / 状态图 | 用节点表示步骤，用边表示转移，并让节点读取或更新工作流状态。 | Graph Engineering 有多种用法，Agent 编排语境优先使用图编排。 | ★ |
+| DAG — Directed Acyclic Graph | 有向无环图 | 用有向边表达依赖关系，沿边无法回到起点。 | 带有返工或重试环路的状态图可以有环。 |  |
+| Conditional Edge | 条件边 | 根据运行时的结果、状态或规则选择下一节点。 |  |  |
+| Fan-out / Fan-in | 扇出 / 扇入 | 将工作分发给多个分支，再等待或汇聚结果。 | Dynamic Fan-out 指在运行时决定分支数量或输入。 |  |
+| Session Handoff | 会话交接 | 把目标、约束、进度、证据及待办交给后续会话。 | 可通过检查点或交接摘要实现。 |  |
 
 ## 4. Tool、Function Calling、MCP、Skill、Plugin 与常用集成
 
@@ -201,6 +215,12 @@
 | Figma Integration | Figma 集成 | 将设计稿、节点、样式或资源提供给 Agent，辅助 UI 还原/生成。 |  |  |
 | Slack/Teams Connector | 协作平台连接器 | 让 Agent 搜索消息、发通知或自动化团队流程。 |  |  |
 | Calendar/Gmail Connector | 日历/邮件连接器 | 让 Agent 查询日程、邮件并在授权下执行操作。 |  |  |
+| A2A — Agent2Agent Protocol | 智能体间协作协议 | 支持独立 Agent 发现能力、交换消息与协作完成任务。 | MCP 侧重接入工具和数据，A2A 侧重 Agent 间协作。 | ★ |
+| Agent Card | 智能体能力描述 | 在 A2A 中声明 Agent 身份、连接地址、能力和认证要求。 |  |  |
+| Code Mode / Programmatic Tool Calling | 代码式工具调用 | 让 Agent 编写程序组合工具调用，在执行环境中完成循环、筛选或聚合。 | 具体命名和接口因平台而异。 |  |
+| Tool Discovery | 工具发现 | 按任务意图或能力描述查找工具并加载相关定义。 |  |  |
+| Progressive Disclosure | 渐进式披露 | 先暴露名称和摘要，需要时再加载完整技能说明、资源或工具详情。 |  |  |
+| ACI — Agent–Computer Interface | 智能体—计算机接口 | 面向 Agent 设计的操作接口、参数、输出格式和错误反馈。 | 可以通过终端、API 或图形界面实现。 |  |
 
 ## 5. RAG、检索、知识库与数据层
 
@@ -221,7 +241,7 @@
 | Top-k Retrieval | Top-k 检索 | 取相关性最高的 k 个结果。 |  |  |
 | Metadata Filtering | 元数据过滤 | 按时间、来源、权限、标签等过滤检索结果。 |  |  |
 | Query Rewriting | 查询改写 | 把用户问题改写为更适合检索的查询。 |  |  |
-| Query Expansion | 查询扩展 | 生成同义词/子问题/多查询以提高召回率。 |  |  |
+| Query Expansion | 查询扩展 | 用同义词、相关术语或查询变体扩大原问题的召回范围。 |  |  |
 | Multi-hop Retrieval | 多跳检索 | 一个问题分多步检索，后一步依赖前一步结果。 |  |  |
 | Knowledge Base | 知识库 | 组织企业/项目文档、FAQ、代码、规范等供检索使用的数据集合。 |  |  |
 | Corpus | 语料库 | 用于训练、检索或评测的文本/多模态数据集合。 |  |  |
@@ -230,16 +250,25 @@
 | Freshness | 数据新鲜度 | 知识库/检索数据更新到什么时间。 |  |  |
 | Data Ingestion | 数据摄取 | 把文档/数据库/网页清洗、切分、向量化并导入知识系统的流程。 |  |  |
 | ETL — Extract, Transform, Load | 抽取-转换-加载 | 把源数据加工后装载到目标系统的传统数据工程流程。 |  |  |
+| Agentic RAG | 智能体式检索增强生成 | Agent 根据已有证据决定是否检索、查哪些来源、如何迭代以及何时停止。 | 多跳检索可以是固定流程，Agentic RAG 强调运行时决策。 | ★ |
+| Adaptive Retrieval | 自适应检索 | 根据问题或证据质量调整是否检索、检索来源、召回深度与次数。 | 可由规则或模型驱动。 |  |
+| Query Decomposition | 查询分解 | 把复杂问题拆成可分别检索和验证的子问题。 | Query Expansion 扩大对原问题的匹配范围，Query Decomposition 拆出不同的信息需求。 |  |
+| GraphRAG | 图检索增强生成 | 借助实体关系、图遍历或社区摘要检索和综合证据。 | 可以和图编排组合。两处的图分别组织知识和执行。 | ★ |
+| Corrective RAG / CRAG | 纠错式检索增强生成 | 评估召回质量，证据不足时重新检索、切换来源或补充信息。 | CRAG 也是具体论文的方法名。 |  |
+| Self-RAG | 自反思检索增强生成 | 通过训练让模型判断何时检索，并评估检索内容和生成结果。 | 具名研究方法。 |  |
+| Agentic Search / Deep Research | 智能体式搜索 / 深度研究 | Agent 根据证据迭代搜索；深度研究通常还包括多源比对、综合与带引用的报告。 | Deep Research 也常用作产品功能名称。 |  |
+| Faithfulness | 证据忠实性 | 衡量答案中的主张是否得到提供的证据支持。 | 证据的正确性和时效性需要单独检查。 |  |
+| Citation Verification | 引用验证 | 检查引用能否追溯，及其是否实际支持对应主张。 |  |  |
 
 ## 6. Harness Engineering、Loop Engineering 与 Agent 工程
 
 | **English / Acronym** | **中文** | **定义** | **使用边界** | **★** |
 | --- | --- | --- | --- | --- |
 | Harness | Agent 执行支架/运行框架 | 包围模型的执行环境，包括提示、上下文、工具、权限、日志、测试、状态和规则。 | 模型能力需要通过 Harness 的工程约束才能稳定用于实际任务。 | ★ |
-| Harness Engineering | Harness 工程/智能体支架工程 | 系统设计 Agent 的上下文、工具、权限、测试、状态、观测和运行环境，使单次 Agent 会话可靠。 |  |  |
+| Harness Engineering | Harness 工程/智能体支架工程 | 系统设计 Agent 的上下文、工具、权限、测试、状态、观测和运行环境，让 Agent 在单次会话及跨会话任务中可靠执行和接受验证。 |  |  |
 | Loop | 循环 | 围绕目标反复执行行动、观察、评估和调整的迭代过程。 |  |  |
 | Agent Loop | 智能体循环 | Agent 为完成目标不断感知、推理、调用工具、验证、修正的内循环。 |  |  |
-| Loop Engineering | 循环工程 | 设计让 Agent 自动反复运行的外层系统：目标、触发、验证、重试、停止、状态与人类升级机制。 | 2026 年快速流行的新术语；可理解为 Prompt→Context→Harness 之后更上层的自动闭环工程。 | ★ |
+| Loop Engineering | 循环工程 | 设计让 Agent 自动反复运行的外层系统：目标、触发、验证、重试、停止、状态与人类升级机制。 | 这里特指任务级外循环。系统可以用同一个 Harness 启动多轮运行。 | ★ |
 | Outer Loop | 外循环 | 调度完整 Agent 运行、验证结果、持久化状态并决定是否开启下一轮的系统。 |  |  |
 | Inner Loop | 内循环 | 一次 Agent 会话内部的 observe/reason/act/verify 迭代。 |  |  |
 | Verification Loop | 验证循环 | 产出→测试/检查→失败→修复→再次验证，直到满足条件。 |  |  |
@@ -262,6 +291,15 @@
 | Worktree / Git Worktree | Git 工作树 | 同一 Git 仓库同时检出多个分支到不同目录，适合多个 Coding Agent 并行。 |  |  |
 | Factory Model / Agent Factory | Agent 工厂模型 | 把软件交付视为由 Agent、检查、队列和流水线组成的生产系统。 |  |  |
 | Dark Factory | 黑灯工厂（AI 工程比喻） | 指极少人工值守、Agent 可长时间自主生产与验证的软件工程形态。 |  |  |
+| Agent Runtime | 智能体运行时 | 推进 Agent 循环、调用工具、传递结果并管理取消、超时和运行状态。 | Runtime 和 Harness 在不同框架中的范围可能重叠。 | ★ |
+| Agent Environment / Environment Reset | 智能体环境 / 环境重置 | Agent 在文件、浏览器、模拟器等环境中观察和行动，重置可将环境恢复到已知起点。 | 支持重复测试、评测和训练。 |  |
+| Background Agent / Asynchronous Execution | 后台智能体 / 异步执行 | 任务可以独立于当前交互继续运行，结果稍后查询或送达。 | 进程退出后的恢复能力取决于持久化机制。 |  |
+| Long-running Agent | 长任务智能体 | 面向耗时较长、可能跨多次会话的工作设计的 Agent。 | 常用持久化状态、检查点和会话交接。 |  |
+| Durable Execution | 持久化执行 | 保存足够的工作流状态或事件，使任务中断后能够继续执行。 | 恢复外部操作时需要考虑幂等或去重。 | ★ |
+| Interrupt / Resume | 中断 / 恢复 | 在已知状态暂停任务，等待输入、审批或条件满足后继续。 |  |  |
+| Event Sourcing / Replay | 事件溯源 / 回放 | 保存状态变更事件，按序回放以重建状态或诊断运行。 | 重建状态与重复执行外部动作需要分别处理。 |  |
+| Agent Trajectory | 智能体执行轨迹 | 一次任务中动作、环境反馈和状态变化的有序记录。 | 可用于诊断、评测和训练。 |  |
+| Trace Grading | 轨迹评分 | 按规则、测试或模型评分检查 Agent 的中间行为及最终结果。 | 可评估证据使用、路径效率和权限遵循。 |  |
 
 ## 7. AI Coding、Vibe Coding 与工程化开发术语
 
@@ -347,6 +385,16 @@
 | Cost per Task | 单任务成本 | 完成一次完整任务所消耗的模型、工具、算力和人工成本。 |  |  |
 | Token Economics | Token 经济性 | 围绕输入/输出/缓存 token、模型价格和任务成功率的成本分析。 |  |  |
 | Unit Economics | 单位经济模型 | 每个用户/任务/Agent 的收入、成本与毛利结构。 |  |  |
+| Pass^k / Pass-all | 多次运行全部通过率 | 衡量同一任务重复运行 k 次时所有尝试均通过的概率。 | Pass@k 关注至少一次成功。 |  |
+| Eval-driven Development | 评测驱动开发 | 用任务集、评分标准和回归检查驱动模型、提示词或 Harness 迭代。 | 可把真实失败轨迹转为回归用例。 |  |
+| Task Time Horizon | 任务时间跨度 | 用人类完成任务的典型用时标定任务长度，再估计 Agent 在指定成功率下能完成多长的任务。 | 与 Agent 的实际运行时长是不同指标。 |  |
+| Benchmark Contamination | 基准污染 | 评测题、答案或近似数据进入训练、调优或开发过程，影响基准分数的解释。 |  |  |
+| Holdout Set | 留出集 | 开发与调优期间保留、用于独立验证泛化表现的数据集。 |  |  |
+| Reward Hacking | 奖励投机 | 系统利用奖励或指标的漏洞取得高分，偏离指标代表的目标。 |  |  |
+| Indirect Prompt Injection | 间接提示词注入 | 通过网页、文件、邮件或工具结果向 Agent 植入试图改变其行为的指令。 |  |  |
+| Confused Deputy | 混淆代理人 | 有权限的组件受误导，替请求方执行其自身无权执行的操作。 |  |  |
+| Tool Call Approval | 工具调用审批 | 按目标、参数和影响范围决定是否允许指定调用。 |  |  |
+| Credential Scoping | 凭据范围约束 | 把工具凭据限制在指定身份、资源、操作和有效期内。 |  |  |
 
 ## 9. 推理、训练与高级技术黑话
 
@@ -382,6 +430,13 @@
 | Compute-optimal Training | 计算最优训练 | 在给定计算预算下平衡模型参数与训练数据以获得更高性能。 |  |  |
 | Emergent Capability | 涌现能力 | 模型规模/训练达到一定程度后表现出的新能力；具体“涌现”定义在研究中有争议。 |  |  |
 | Capability Overhang | 能力悬置 | 模型已有能力未被产品、提示、工具或评测充分激发/发现。 |  |  |
+| RLVR — Reinforcement Learning with Verifiable Rewards | 基于可验证奖励的强化学习 | 用答案匹配、测试通过或其他可验证结果构造奖励。 | 核验器的可靠性影响训练信号质量。 | ★ |
+| GRPO — Group Relative Policy Optimization | 组相对策略优化 | 对同一输入采样一组响应，按组内相对奖励估计优势并更新策略。 | 可以与可验证奖励组合。 |  |
+| Process Reward / Outcome Reward | 过程奖励 / 结果奖励 | 过程奖励评价中间步骤，结果奖励评价最终答案或任务结果。 |  |  |
+| RSI — Recursive Self-Improvement | 递归自我改进 | 系统改进自身的模型、策略或 Harness 后，由改进后的系统参与下一轮自我改进。 | 需说明改进对象、下一轮如何接手及如何验证收益。参见 [RSI 专题](codex-news/2026-09-08-rsi-research-acceleration.md)。 | ★ |
+| Prefill / Decode | 预填充 / 解码 | Prefill 处理输入并建立 KV 状态，Decode 利用已有状态逐步生成输出。 |  |  |
+| Continuous Batching | 连续批处理 | 在生成过程中动态加入新请求并移出已完成请求。 | 用于提高推理设备利用率。 |  |
+| TTFT — Time to First Token | 首 Token 延迟 | 从提交请求到收到第一个输出 Token 的时间。 | 受排队、前缀复用和预填充等环节影响。 |  |
 
 ## 10. 行业常见产品/框架/模型命名与易误用词
 
@@ -398,7 +453,7 @@
 | RAG vs Fine-tuning | RAG vs 微调 | RAG 运行时取外部知识；微调修改模型权重/行为。 |  |  |
 | RAG vs Memory | RAG vs 记忆 | RAG 检索知识；Memory 保存并恢复任务/用户/经验状态。 |  |  |
 | Context vs Memory | 上下文 vs 记忆 | Context 是这次调用模型可见内容；Memory 是可持久化并在需要时重新注入 Context 的信息。 |  |  |
-| KV Cache vs Prompt Cache | KV Cache vs 提示缓存 | KV Cache 是 Transformer 推理计算缓存；Prompt/Prefix Cache 是产品层对重复前缀计算的复用机制。 |  |  |
+| KV Cache vs Prompt Cache | KV Cache vs 提示缓存 | KV Cache 描述缓存的注意力键和值；Prompt/Prefix Cache 描述相同输入前缀计算结果的跨请求复用。 |  |  |
 | Function Calling vs API Call | 函数调用 vs API 调用 | Function Calling 通常由模型生成结构化调用意图，实际 API 请求由宿主程序执行。 |  |  |
 | Langchat Tool | Langchat Tool（常见误写） | 行业中更常见的名称是 LangChain Tool；Langchat 也可能是特定产品名或拼写错误。 | 使用前需结合来源确认具体含义。 |  |
 | Karpathy | Karpathy（Andrej Karpathy） | AI 研究者与工程师；在大模型、自动驾驶、神经网络教育与 AI 编程实践等语境中，常用其姓名指代其观点、课程、方法或相关项目。 | 原写法 “Kappay” 应更正为 “Karpathy”；它是人名，并非 Kappa。 | ★ |
@@ -412,7 +467,7 @@
 | Context Engineering | 上下文工程 | 优化模型看到的信息 | 上下文的选择与组织 | 相关性、完整性、token 效率 |
 | RAG / Memory | 检索与记忆 | 补充外部知识和长期状态 | 信息来源与状态保留 | 召回、事实性、持续性 |
 | Tool / MCP / Skill | 能力接入 | 让模型能行动并掌握专业方法 | 执行能力与方法复用 | 工具成功率、权限、可组合性 |
-| Harness Engineering | 支架工程 | 让一次 Agent 会话稳定可靠 | 模型运行环境的工程约束 | 可靠性、测试、日志、权限 |
+| Harness Engineering | 支架工程 | 让 Agent 执行、恢复和验证过程可靠 | 模型运行环境的工程约束 | 可靠性、测试、日志、权限 |
 | Loop Engineering | 循环工程 | 让 Agent 自动反复完成目标 | 持续执行、验证与停止机制 | 停止条件、验证、重试、状态、成本 |
 | Agent Factory / AI-native SDLC | AI 原生交付系统 | 多 Agent + Pipeline + Governance | 规模化任务交付 | 吞吐、质量、成本、审计 |
 
@@ -481,7 +536,7 @@
 
 24. 会话质量下降可能与上下文装配、摘要和状态恢复有关，不能只根据缓存命中情况判断。
 
-25. KV Cache、Prompt Cache 和 Memory 分别属于模型计算、请求复用和状态管理层。
+25. KV Cache 保存注意力计算状态，Prompt Cache 可复用相同请求前缀的 KV 状态，Memory 保存可再次调用的任务或用户信息。
 
 26. Vibe Coding 适合快速原型，生产代码仍需要规范、测试、审查和维护边界。
 
@@ -499,6 +554,11 @@
 | --- | --- |
 | MCP | Model Context Protocol 官方文档将 MCP 定义为连接 AI 应用与外部系统的数据、工具和工作流的开放标准，并将 Server 能力分为 Prompts、Resources、Tools 等。 |
 | Agent Skills | Anthropic Engineering 在 2025 年介绍了 Agent Skills：将 instructions、scripts、resources 组织成可发现、可动态加载的专业能力模块。 |
+| A2A / Agent Card | [A2A 协议文档](https://a2a-protocol.org/latest/specification/)介绍了 Agent 发现、消息与任务。 |
+| Graph-based Orchestration / Swarm / Agent Team | 参见 [LangGraph 编排示例](https://blog.langchain.com/langgraph-multi-agent-workflows/)、[OpenAI Swarm](https://github.com/openai/swarm)与 [Claude Code Agent Teams](https://code.claude.com/docs/en/agent-teams)。 |
+| CRAG / Self-RAG | 参见 [CRAG](https://arxiv.org/abs/2401.15884)和 [Self-RAG](https://arxiv.org/abs/2310.11511)原始论文。 |
+| Task Time Horizon | [METR 的长任务评测](https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/)以人类用时标定任务长度。 |
+| RLVR / GRPO | [DeepSeek-R1](https://arxiv.org/abs/2501.12948)展示了规则式可验证奖励与 GRPO 的一种组合。 |
 | Function Calling / Tools | OpenAI API 文档说明，模型可以选择 function、custom、MCP 和内置工具，并使用 JSON Schema 描述参数。 |
 | RAG | Lewis 等人在 2020 年发表的《Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks》是 RAG 的代表性论文。 |
 | Loop Engineering | IBM Think 在 2026 年将其概括为设计 Agentic workflows 或 loops，使 Agent 能行动、观察、决策并持续迭代，直到满足目标。 |
